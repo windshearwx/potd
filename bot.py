@@ -104,15 +104,23 @@ async def testplane(ctx):
 # Free Tier Keep-Alive Server for Render Web Services
 async def handle(request):
     return web.Response(text="Bot is running!")
+
 app = web.Application()
 app.router.add_get('/', handle)
+
 async def start_server():
     runner = web.AppRunner(app)
     await runner.setup()
+    # Force the port to bind directly on startup
     site = web.TCPSite(runner, '0.0.0.0', 10000)
     await site.start()
+    print("Web server successfully bound to port 10000!")
+
+# This triggers the web server instantly before connecting to Discord's gateway
 @bot.event
-async def on_connect():
-    bot.loop.create_task(start_server())
+async def on_ready():
+    print(f'Logged in successfully as {bot.user.name}')
+    await start_server()  # Starts the server immediately
+    daily_plane_post.start() 
 
 bot.run(TOKEN)
